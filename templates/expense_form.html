@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Expense Tracker</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    #featuresMenu a {
+      display: block;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- ⭐ NAVBAR (unchanged) -->
+  <nav
+    class="flex justify-between items-center px-10 py-5 bg-white/80 backdrop-blur-xl shadow-lg sticky top-0 z-50 border-b border-gray-200">
+    <div class="flex items-center gap-3">
+      <img src="/static/logo1.jpg" class="h-16 w-16 rounded-xl" />
+      <h1 class="text-2xl font-bold tracking-wide text-green-700">
+        Expense Tracker
+      </h1>
+    </div>
+
+    <div class="flex items-center gap-10">
+
+      <a href="/" class="font-semibold text-lg hover:text-green-700 transition">Home</a>
+
+      <div class="relative">
+        <button id="featuresBtn"
+          class="font-semibold text-lg flex items-center gap-1 hover:text-green-700 transition">
+          Features
+        </button>
+
+        <div id="featuresMenu"
+          class="absolute hidden flex-col bg-white shadow-2xl mt-4 rounded-xl p-4 w-64 border border-gray-200 right-0 space-y-2 z-50">
+
+          <a href="/financial-advice" class="py-2 px-3 rounded hover:bg-green-100 transition font-medium">Financial
+            Advisor</a>
+
+          <a href="/price-form" class="py-2 px-3 rounded hover:bg-green-100 transition font-medium">Crop Prediction</a>
+
+          <a href="/loan-recommender" class="py-2 px-3 rounded hover:bg-green-100 transition font-medium">Loan
+            Recommender</a>
+
+          <a href="/expense-form" class="py-2 px-3 rounded hover:bg-green-100 transition font-medium">Expense
+            Tracker</a>
+
+          <a href="/budget-summary-page" class="py-2 px-3 rounded hover:bg-green-100 transition font-medium">Budget
+            Summary</a>
+
+        </div>
+      </div>
+
+      <div class="relative">
+        <button id="languageBtn"
+          class="font-semibold text-lg flex items-center gap-1 hover:text-green-700 transition">
+          Language
+        </button>
+
+        <div id="languageMenu"
+          class="absolute hidden flex-col bg-white shadow-2xl mt-4 rounded-xl p-4 w-40 border border-gray-200 right-0 space-y-2 z-50">
+
+          <button onclick="loadLanguage('en')" class="py-2 px-3 rounded hover:bg-green-100 transition">English</button>
+          <button onclick="loadLanguage('kn')" class="py-2 px-3 rounded hover:bg-green-100 transition">ಕನ್ನಡ</button>
+
+        </div>
+      </div>
+
+      <button>
+        <img src="/static/login_icon.png" class="h-10 w-10 hover:scale-110 transition" />
+      </button>
+
+    </div>
+  </nav>
+
+  <!-- ⭐ EXPENSE ENTRY FORM -->
+  <div class="max-w-3xl mx-auto bg-white p-10 rounded-2xl shadow-xl mt-10">
+
+    <h2 class="text-3xl font-bold mb-6 text-green-700">Add an Expense</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <div>
+        <label class="font-semibold">Expense Name</label>
+        <input id="expName" type="text" class="w-full p-3 border rounded-xl mt-2" />
+      </div>
+
+      <div>
+        <label class="font-semibold">Amount (₹)</label>
+        <input id="expAmount" type="number" min="1" class="w-full p-3 border rounded-xl mt-2" />
+      </div>
+
+      <div>
+        <label class="font-semibold">Category</label>
+        <select id="expCategory" class="w-full p-3 border rounded-xl mt-2"></select>
+      </div>
+
+      <div>
+        <label class="font-semibold">Date</label>
+        <input id="expDate" type="date" class="w-full p-3 border rounded-xl mt-2" />
+      </div>
+
+    </div>
+
+    <button onclick="saveExpense()"
+      class="bg-green-600 text-white w-full py-3 mt-6 rounded-xl hover:bg-green-700 transition">
+      Save Expense
+    </button>
+
+    <p id="expMsg" class="text-lg font-semibold text-green-700 mt-4"></p>
+
+  </div>
+
+  <script>
+    // -----------------------------------------
+    // Load Categories on Page Load
+    // -----------------------------------------
+    async function loadCategories() {
+      const res = await fetch("/get-categories");
+      const data = await res.json();
+
+      let dropdown = document.getElementById("expCategory");
+      dropdown.innerHTML = "";
+
+      data.categories.forEach(cat => {
+        let opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        dropdown.appendChild(opt);
+      });
+    }
+
+    loadCategories();
+
+    // -----------------------------------------
+    // Save Expense
+    // -----------------------------------------
+    async function saveExpense() {
+      const name = document.getElementById("expName").value;
+      const amount = document.getElementById("expAmount").value;
+      const category = document.getElementById("expCategory").value;
+      const date = document.getElementById("expDate").value;
+
+      const res = await fetch("/add-expense", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, amount, category, date })
+      });
+
+      const data = await res.json();
+      document.getElementById("expMsg").innerText = data.message || data.error;
+
+      if (data.message) {
+        document.getElementById("expName").value = "";
+        document.getElementById("expAmount").value = "";
+        document.getElementById("expDate").value = "";
+      }
+    }
+
+    document.getElementById("featuresBtn").onclick = () =>
+      document.getElementById("featuresMenu").classList.toggle("hidden");
+
+    document.getElementById("languageBtn").onclick = () =>
+      document.getElementById("languageMenu").classList.toggle("hidden");
+  </script>
+
+</body>
+
+</html>
